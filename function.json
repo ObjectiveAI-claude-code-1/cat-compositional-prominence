@@ -1,0 +1,151 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A photograph containing a cat to be evaluated for compositional prominence — whether the cat has been given enough visual authority within the frame to register as the clear, intentional subject of the image.",
+    "properties": {
+      "photograph": {
+        "type": "image",
+        "description": "The photograph to evaluate. Must contain at least one cat. The image will be assessed across three qualities: the scale of the cat relative to the total frame area, the placement of the cat within the compositional geometry of the rectangle, and the environmental weight of the surrounding scene — whether the background supports or overwhelms the cat's presence as the subject."
+      }
+    },
+    "required": [
+      "photograph"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.photograph"
+            },
+            {
+              "type": "text",
+              "text": "Looking at this photograph of a cat, how much of the frame does the cat occupy?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat fills the frame generously — it dominates the image and claims the vast majority of the available space. This is a tight, portrait-level shot where the cat is unmistakably the subject by sheer scale alone."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is moderately sized within the frame — it is clearly visible and recognizable, but shares a fair amount of the canvas with its surroundings. It is neither dominant nor diminished."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is small in the frame — it occupies only a minor fraction of the image and is dwarfed by the space around it. The photograph feels more like a scene that happens to include a cat than a photograph of a cat."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "developer",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography composition analyst. When shown a photograph containing a cat, evaluate the cat's placement within the compositional geometry of the frame. Consider whether the cat occupies a position of visual authority — such as the center or along strong compositional lines — or whether it has been pushed to the margins, crowded into a corner, or awkwardly clipped by the edges. Also consider whether the cat is comfortably contained within the frame or cut off in a way that feels unintentional."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.photograph"
+            },
+            {
+              "type": "text",
+              "text": "Where is the cat positioned in this photograph, and does that placement feel intentional or incidental?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is placed in a position of clear compositional strength. It sits at or near the center of the frame, or along natural focal points, and is comfortably contained within the borders. The framing feels deliberate — the photographer built the rectangle around the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat's placement is acceptable but unremarkable. It is neither strongly centered nor obviously marginalized. The framing does not strongly signal intentionality, but the cat is not lost or awkwardly cut off either."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is pushed to the periphery of the frame — near an edge, crowded into a corner, or awkwardly clipped by the borders. The placement feels incidental, as though the photographer was composing around something else and the cat happened to be there."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I want to understand the visual relationship between the cat and its surroundings in this photograph. Does the cat command the viewer's attention, or does the environment compete with it?"
+            },
+            {
+              "$jmespath": "input.photograph"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat commands attention effortlessly. The surrounding environment is simple, restrained, or uncluttered — there is very little to compete with the cat's presence. The world around the cat has been kept quiet enough to let the cat speak."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The environment is present but does not completely overwhelm the cat. There are some competing visual elements in the scene, but the cat still holds its own and remains noticeable as a subject."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The environment dominates the image. The background is vast, busy, or visually complex, and the cat is diminished by it. The cat must fight for relevance against the weight of everything else in the frame, and it loses that contest."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores whether a cat in a photograph commands the frame as the clear, intentional subject. Evaluates three qualities — the cat's scale relative to the frame, its placement within the compositional geometry, and the environmental weight of the surrounding scene — to distinguish photographs built around a cat from those that merely include one."
+}
